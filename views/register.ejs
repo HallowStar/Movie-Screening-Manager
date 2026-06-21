@@ -1,0 +1,105 @@
+<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <link rel="stylesheet" href="/register.css" />
+    <title>Organiser Register Page</title>
+  </head>
+  <body>
+    <main>
+      <h1>Register as an Organiser</h1>
+      <div class="register-container">
+
+        <% if (error)  {%>
+            <div class="message error">
+                <%= error %>
+            </div>
+        <%} %>
+
+        <form action="/organiser/register" method="POST">
+          <div class="form-group">
+            <label for="name">Full Name</label>
+            <input
+              type="text"
+              id="name"
+              name="name"
+              required
+              placeholder="John Doe"
+            />
+          </div>
+
+          <div class="form-group">
+            <label for="email">Email Address</label>
+            <input
+              type="email"
+              id="email"
+              name="email"
+              required
+              placeholder="name@cinema.com"
+            />
+          </div>
+
+          <div class="form-group">
+            <label for="password">Password</label>
+            <input
+              type="password"
+              id="password"
+              name="password"
+              required
+              placeholder="••••••••"
+            />
+          </div>
+
+          <div class="form-group">
+            <label for="confirmPassword">Confirm Password</label>
+            <input
+              type="password"
+              id="confirm-password"
+              name="confirmPassword"
+              required
+              placeholder="••••••••"
+            />
+          </div>
+
+          <div class="form-group">
+            <label for="site_id">Assign to Theater Site</label>
+            <select id="site_id" name="site_id" required>
+              <option value="" disabled selected>
+                Select your location...
+              </option>
+              <option value="1">The Neon Screenhouse</option>
+              <option value="2">Starlight Indie Cinema</option>
+            </select>
+          </div>
+
+          <button type="submit" class="btn-submit">Register Account</button>
+        </form>
+
+        <p>
+          Already have an account? <a href="/organiser/login">Login Here</a>
+        </p>
+      </div>
+    </main>
+
+    <!-- <script>
+      // Get the password input
+      const password = document.getElementById("password");
+      const confirmPassword = document.getElementById("confirm-password");
+
+      // Check if confirmPassword input matches
+      function validatePassword() {
+        // Give error message on the form
+        if (password.value !== confirmPassword.value) {
+          confirmPassword.setCustomValidity("Passwords do not match");
+        } else {
+          confirmPassword.setCustomValidity("");
+        }
+      }
+
+      // Run the check whenever the user types in either box
+      password.addEventListener("change", validatePassword);
+      confirmPassword.addEventListener("keyup", validatePassword);
+    </script> -->
+  </body>
+</html>

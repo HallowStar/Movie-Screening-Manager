@@ -1,0 +1,168 @@
+* {
+  box-sizing: border-box;
+  margin: 0;
+  padding: 0;
+  font-family: "Segoe UI", system-ui, sans-serif;
+}
+
+body {
+  display: flex;
+  flex-direction: column;
+  min-height: 100vh;
+  background-color: #f8fafc;
+  color: #1e3a5f;
+}
+
+header {
+  text-align: center;
+  padding: 4rem 1.5rem;
+  background-color: #1e3a5f;
+  color: #f8fafc;
+  box-shadow: 0 4px 6px -1px rgba(0, 0, 0, 0.05);
+}
+
+header h1 {
+  font-size: 2.75rem;
+  font-weight: 800;
+  letter-spacing: -0.05em;
+  margin-bottom: 0.75rem;
+}
+
+header p {
+  color: #93c5fd;
+  font-size: 1.2rem;
+  line-height: 1.6;
+  font-weight: 400;
+  max-width: 600px;
+  margin: 0 auto;
+}
+
+.gateway-container h2 {
+  font-size: 2.25rem;
+  font-weight: 700;
+  color: #1e3a5f;
+  margin-top: 3rem;
+  text-align: center;
+}
+
+/* Gateway Layout Structural Container */
+.role-container {
+  display: flex;
+  flex: 1;
+  width: 100%;
+  max-width: 1100px;
+  margin: 0 auto;
+  padding: 4rem 2rem;
+  gap: 2.5rem;
+}
+
+/* Card Designs - Crisp light cards with Deep Navy borders and text shadow layers */
+.portal-card {
+  flex: 1;
+  background-color: #ffffff;
+  border: 2px solid #e2e8f0;
+  border-radius: 16px;
+  padding: 3.5rem 2rem;
+  text-align: center;
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  align-items: center;
+  box-shadow: 0 10px 15px -3px rgba(30, 58, 95, 0.05);
+  transition:
+    transform 0.2s,
+    border-color 0.2s,
+    box-shadow 0.2s;
+}
+.portal-card:hover {
+  transform: translateY(-5px);
+  border-color: #1e3a5f;
+  box-shadow: 0 20px 25px -5px rgba(30, 58, 95, 0.1);
+}
+
+.icon {
+  font-size: 4rem;
+  margin-bottom: 1.5rem;
+  filter: drop-shadow(0 4px 6px rgba(0, 0, 0, 0.05));
+}
+.portal-card h2 {
+  font-size: 1.85rem;
+  font-weight: 700;
+  color: #1e3a5f;
+  margin-bottom: 1rem;
+}
+.portal-card p {
+  color: #475569;
+  font-size: 1.05rem;
+  line-height: 1.6;
+  margin-bottom: 2.5rem;
+  max-width: 340px;
+}
+
+/* Button Architecture - 10% Vibrant Orange Action Anchors (#F97316) */
+.btn {
+  display: inline-block;
+  width: 100%;
+  max-width: 260px;
+  padding: 0.85rem 1.75rem;
+  font-size: 1.05rem;
+  font-weight: 700;
+  text-decoration: none;
+  border-radius: 8px;
+  margin: 0.5rem 0;
+  cursor: pointer;
+  text-align: center;
+  transition:
+    background-color 0.15s,
+    transform 0.1s;
+}
+.btn:active {
+  transform: scale(0.98);
+}
+
+/* Primary Highlight CTA - Vibrant Orange */
+.btn-primary {
+  background-color: #f97316;
+  color: #ffffff;
+  box-shadow: 0 4px 6px rgba(249, 115, 22, 0.2);
+}
+.btn-primary:hover {
+  background-color: #ea580c;
+}
+
+/* Secondary Action Path - Clean Border Styling matching Navy Frame */
+.btn-secondary {
+  background-color: transparent;
+  color: #1e3a5f;
+  border: 2px solid #1e3a5f;
+}
+.btn-secondary:hover {
+  background-color: #1e3a5f;
+  color: #f8fafc;
+}
+
+.organiser-actions {
+  width: 100%;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 0.25rem;
+}
+
+/* Responsive Mobile Scaling */
+@media (max-width: 768px) {
+  header {
+    padding: 3rem 1rem;
+  }
+  header h1 {
+    font-size: 2.2rem;
+  }
+  .gateway-container {
+    flex-direction: column;
+    padding: 2rem 1rem;
+    gap: 1.5rem;
+  }
+  .portal-card {
+    padding: 2.5rem 1.5rem;
+  }
+}
