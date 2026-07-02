@@ -1,0 +1,54 @@
+<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <link rel="stylesheet" href="/authentication.css" />
+    <title>Organiser Register Page</title>
+  </head>
+  <body>
+    <main>
+      <div class="register-container">
+      <h1>Login as an Organiser</h1>
+
+      <!-- Error Message -->
+        <% if (error)  {%>
+            <div class="message error">
+                <%= error %>
+            </div>
+        <%} %>
+
+        <form action="/organiser/login" method="POST">
+          <div class="form-group">
+            <label for="email">Email Address</label>
+            <input
+              type="email"
+              id="email"
+              name="email"
+              required
+              placeholder="name@cinema.com"
+            />
+          </div>
+
+          <div class="form-group">
+            <label for="password">Password</label>
+            <input
+              type="password"
+              id="password"
+              name="password"
+              required
+              placeholder="••••••••"
+            />
+          </div>
+
+
+          <button type="submit" class="btn-submit">Login</button>
+        </form>
+
+        <p>
+          Don't have an account? <a href="/organiser/register">Register Here</a>
+        </p>
+      </div>
+    </main>
+  </body>
+</html>

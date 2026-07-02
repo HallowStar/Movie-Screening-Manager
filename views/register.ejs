@@ -3,14 +3,16 @@
   <head>
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-    <link rel="stylesheet" href="/register.css" />
+    <link rel="stylesheet" href="/authentication.css" />
     <title>Organiser Register Page</title>
   </head>
   <body>
     <main>
-      <h1>Register as an Organiser</h1>
       <div class="register-container">
 
+      <h1>Register as an Organiser</h1>
+
+      <!-- Error Messages -->
         <% if (error)  {%>
             <div class="message error">
                 <%= error %>
@@ -63,13 +65,14 @@
           </div>
 
           <div class="form-group">
-            <label for="site_id">Assign to Theater Site</label>
-            <select id="site_id" name="site_id" required>
+            <label for="siteName">Assign to Theater Site</label>
+            <select id="site_id" name="siteName" required>
               <option value="" disabled selected>
                 Select your location...
               </option>
-              <option value="1">The Neon Screenhouse</option>
-              <option value="2">Starlight Indie Cinema</option>
+              <% sites.forEach((site, index) => { %>
+                <option value="<%= site.name%>"><%= site.name %></option>
+              <%}) %>
             </select>
           </div>
 

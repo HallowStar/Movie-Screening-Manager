@@ -20,7 +20,7 @@ CREATE TABLE IF NOT EXISTS organisers (
     name TEXT NOT NULL,
     email TEXT NOT NULL,
     hashed_password TEXT NOT NULL,
-    FOREIGN KEY (site_id) REFERENCES organisers(id) ON DELETE CASCADE
+    FOREIGN KEY (site_id) REFERENCES sites(id) ON DELETE CASCADE
 );
 
 -- Table for events
@@ -65,6 +65,7 @@ CREATE TABLE IF NOT EXISTS bookings (
     FOREIGN KEY (promo_code) REFERENCES promo_codes(code) ON DELETE SET NULL
 );
 
+-- Insert data for the site
 INSERT INTO sites(name, description) VALUES('Hallow Cinema', 'Introductin Hallow Cinema which offers your various experiences such as VR movie, screenings, panel talks and many more');
 
 COMMIT;

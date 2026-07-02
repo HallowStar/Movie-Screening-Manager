@@ -36,7 +36,6 @@ body {
   letter-spacing: -0.05em;
 }
 
-/* Message Summary */
 .error-message {
   font-size: 1.2rem;
   line-height: 1.6;
@@ -44,9 +43,7 @@ body {
   margin-bottom: 3rem;
 }
 
-/* 10% Vibrant Orange Direct Call-to-Action Link (#F97316) */
 .btn-home {
-  display: inline-block;
   background-color: #f97316;
   color: #ffffff;
   text-decoration: none;

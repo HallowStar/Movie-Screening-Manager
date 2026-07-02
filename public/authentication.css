@@ -15,7 +15,6 @@ body {
   padding: 2rem 1rem;
 }
 
-/* Registration Card Box Frame */
 .register-container {
   background-color: #ffffff;
   border: 2px solid #e2e8f0;
@@ -26,7 +25,6 @@ body {
   box-shadow: 0 10px 15px -3px rgba(30, 58, 95, 0.05);
 }
 
-/* Typography Setup - 30% Deep Navy Elements (#1E3A5F) */
 h1 {
   font-size: 1.85rem;
   font-weight: 800;
@@ -48,7 +46,6 @@ h1 {
   color: white;
 }
 
-/* Form Layout Elements */
 .form-group {
   margin-bottom: 1.25rem;
 }
@@ -61,7 +58,6 @@ label {
   color: #1e3a5f;
 }
 
-/* Interactive Input Elements */
 input,
 select {
   width: 100%;
@@ -72,9 +68,7 @@ select {
   color: #1e3a5f;
   background-color: #f8fafc;
   outline: none;
-  transition:
-    border-color 0.15s,
-    background-color 0.15s;
+  transition: 0.15s;
 }
 
 input:focus,
@@ -85,19 +79,11 @@ select:focus {
 
 input:user-invalid,
 select:user-invalid {
-  border-color: #ef4444; /* Alert Red Border */
-  background-color: #fef2f2; /* Soft Red Tint Background */
-  color: #991b1b; /* Dark Red Text for readability */
-}
-
-/* Optional: Make the focus state look clean even when invalid */
-input:user-invalid:focus,
-select:user-invalid:focus {
   border-color: #ef4444;
-  box-shadow: 0 0 0 3px rgba(239, 68, 68, 0.15); /* Soft red outer glow */
+  background-color: #fef2f2;
+  color: #991b1b;
 }
 
-/* Primary Action Button - 10% Vibrant Orange Accent (#F97316) */
 .btn-submit {
   width: 100%;
   padding: 0.9rem;
@@ -123,7 +109,6 @@ select:user-invalid:focus {
   transform: scale(0.99);
 }
 
-/* Bottom Redirect Link Navigation */
 p {
   text-align: center;
   margin-top: 1.75rem;
@@ -139,14 +124,4 @@ p a {
 
 p a:hover {
   text-decoration: underline;
-}
-
-/* Responsive Adjustment for Mobile Form Screens */
-@media (max-width: 480px) {
-  .register-container {
-    padding: 2rem 1.5rem;
-  }
-  h1 {
-    font-size: 1.6rem;
-  }
 }

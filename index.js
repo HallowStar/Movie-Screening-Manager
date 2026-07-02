@@ -8,9 +8,24 @@ const express = require("express");
 const app = express();
 const port = 3000;
 var bodyParser = require("body-parser");
+const session = require("express-session");
+
 app.use(bodyParser.urlencoded({ extended: true }));
 app.set("view engine", "ejs"); // set the app to use ejs for rendering
 app.use(express.static(__dirname + "/public")); // set location of static files
+
+// Use sessions to store temporary data
+app.use(
+  session({
+    secret: "super-secret-key",
+    resave: false,
+    saveUninitialized: false,
+    cookie: {
+      maxAge: 1000 * 60 * 30, // 30 minutes until it expires
+      secure: false,
+    },
+  }),
+);
 
 // Set up SQLite
 // Items in the global namespace are accessible throught out the node application
