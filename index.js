@@ -9,10 +9,12 @@ const app = express();
 const port = 3000;
 var bodyParser = require("body-parser");
 const session = require("express-session");
+const sanitizer = require("express-sanitizer");
 
 app.use(bodyParser.urlencoded({ extended: true }));
 app.set("view engine", "ejs"); // set the app to use ejs for rendering
 app.use(express.static(__dirname + "/public")); // set location of static files
+app.use(sanitizer());
 
 // Use sessions to store temporary data
 app.use(

@@ -1,0 +1,147 @@
+<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <link rel="stylesheet" href="/event-form.css" />
+    <title>Edit Event Page</title>
+  </head>
+  <body>
+    <main class="form-container">
+      <h2 class="page-title">Edit Event</h2>
+
+      <form
+        action="/organiser/edit/<%= event.id %>"
+        method="POST"
+        class="event-form"
+      >
+        <div class="form-group">
+          <label for="title">Event Title</label>
+          <input
+            type="text"
+            id="title"
+            name="title"
+            required
+            value="<%= event.title %>"
+            placeholder="e.g., Blade Runner (1982)"
+          />
+        </div>
+
+        <div class="form-group">
+          <label for="description">Description</label>
+          <textarea
+            id="description"
+            name="description"
+            rows="4"
+            required
+            style="resize: none"
+            placeholder="Provide a brief summary or schedule details..."
+          >
+<%= event.description %></textarea
+          >
+        </div>
+
+        <div class="form-row">
+          <div class="form-group">
+            <label for="type">Event Type</label>
+            <input
+              type="text"
+              id="type"
+              name="type"
+              required
+              value="<%= event.type %>"
+              placeholder="e.g. Panel Talk, Screening, etc"
+            />
+          </div>
+
+          <div class="form-group">
+            <label for="genre">Genre</label>
+            <input
+              type="text"
+              id="genre"
+              name="genre"
+              value="<%= event.genre %>"
+              placeholder="e.g., Sci-Fi, Drama"
+            />
+          </div>
+        </div>
+
+        <div class="form-group">
+          <label for="screening_date">Screening Date & Time</label>
+          <input
+            type="datetime-local"
+            id="screening_date"
+            name="screening_date"
+            value="<%= event.screening_date %>"
+            required
+          />
+        </div>
+
+        <h3 class="tier-title">Standard Tickets</h3>
+        <div class="form-row">
+          <div class="form-group">
+            <label for="standard_price">Price ($)</label>
+            <input
+              type="number"
+              id="standard_price"
+              name="standard_price"
+              min="0"
+              step="0.01"
+              value="<%= event.standard_price %>"
+              required
+              placeholder="15.00"
+            />
+          </div>
+
+          <div class="form-group">
+            <label for="standard_amount">Allocation Capacity</label>
+            <input
+              type="number"
+              id="standard_amount"
+              name="standard_amount"
+              min="1"
+              value="<%= event.standard_capacity %>"
+              required
+              placeholder="100"
+            />
+          </div>
+        </div>
+
+        <h3 class="tier-title">Concession Tickets</h3>
+        <div class="form-row">
+          <div class="form-group">
+            <label for="concession_price">Price ($)</label>
+            <input
+              type="number"
+              id="concession_price"
+              name="concession_price"
+              min="0"
+              step="0.01"
+              required
+              value="<%= event.concession_price %>"
+              placeholder="10.00"
+            />
+          </div>
+
+          <div class="form-group">
+            <label for="concession_amount">Allocation Capacity</label>
+            <input
+              type="number"
+              id="concession_amount"
+              name="concession_amount"
+              min="1"
+              value="<%= event.concession_capacity %>"
+              required
+              placeholder="50"
+            />
+          </div>
+        </div>
+
+        <div class="form-actions">
+          <button type="submit" class="btn-submit">Confirm Changes</button>
+          <a href="/organiser" class="btn-cancel">Cancel</a>
+        </div>
+      </form>
+    </main>
+  </body>
+</html>

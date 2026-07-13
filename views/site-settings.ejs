@@ -1,0 +1,47 @@
+<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <link rel="stylesheet" href="/site-setting.css" />
+    <title>Edit Site Settings Page</title>
+  </head>
+  <body>
+    <main class="form-container">
+      <h2 class="page-title">Edit Site Settings</h2>
+
+      <form action="/organiser/site-setting" method="POST" class="event-form">
+        <div class="form-group">
+          <label for="name">Site Title</label>
+          <input
+            type="text"
+            id="name"
+            name="name"
+            value="<%= siteSetting.name %>"
+            required
+            placeholder="e.g., The Grand Cinema"
+          />
+        </div>
+
+        <div class="form-group">
+          <label for="description">Site Description</label>
+          <textarea
+            id="description"
+            name="description"
+            rows="4"
+            required
+            style="resize: none"
+            placeholder="Provide a brief summary or description..."
+          >
+<%= siteSetting.description %></textarea
+          >
+        </div>
+
+        <div class="form-actions">
+          <button type="submit" class="btn-submit">Confirm Changes</button>
+          <a href="/organiser" class="btn-cancel">Cancel</a>
+        </div>
+      </form>
+    </main>
+  </body>
+</html>

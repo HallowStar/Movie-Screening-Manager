@@ -243,6 +243,7 @@ a {
 .publish-btn {
   background-color: #f97316;
   color: #ffffff;
+  border: none;
   box-shadow: 0 4px 6px rgba(249, 115, 22, 0.15);
 }
 
@@ -337,7 +338,7 @@ a {
 }
 
 .btn-modal-primary:hover {
-  background-color: #ea580c; 
+  background-color: #ea580c;
 }
 
 .btn-modal-secondary {

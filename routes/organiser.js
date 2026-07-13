@@ -1,7 +1,13 @@
 const express = require("express");
 const router = express.Router();
 const bcrypt = require("bcrypt");
-const { all } = require("./users");
+const {
+  validateRegistration,
+  validateLogin,
+  validateSiteSetting,
+  validateEvent,
+} = require("../validator");
+const { validationResult } = require("express-validator");
 const db = global.db;
 
 /**
@@ -10,11 +16,14 @@ const db = global.db;
 router.get("/register", function (req, res) {
   // Query for sites data to be put on the select form
   db.all("SELECT * FROM sites", function (err, result) {
-    if (err)
+    if (err) {
+      console.log(err);
       return res.render("error", {
         status: 500,
         message: "Error fetching sites from database",
+        backLink: "/organiser/register",
       });
+    }
 
     res.render("register.ejs", { error: null, sites: result });
   });
@@ -23,18 +32,20 @@ router.get("/register", function (req, res) {
 /**
  * @desc Handle request based on the user submitted register form
  */
-router.post("/register", async function (req, res) {
+router.post("/register", validateRegistration, async function (req, res) {
   const { name, email, password, confirmPassword, siteName } = req.body;
 
-  console.log(name, email, password, confirmPassword, siteName);
+  const errors = validationResult(req);
 
-  //
+  // Check if error exists when filling in form
   function sendError(errorMessage) {
     db.all("SELECT * FROM sites", function (err, sitesList) {
       if (err) {
+        console.log(err);
         return res.render("error.ejs", {
           status: 500,
           message: "Database error fetching sites.",
+          backLink: "/organiser/register",
         });
       }
 
@@ -45,27 +56,24 @@ router.post("/register", async function (req, res) {
     });
   }
 
-  // Check for missing fields
-  if (!name || !email || !password || !confirmPassword || !siteName) {
-    return sendError("All fields are required");
-  }
-
-  // Check if the password and confirmPassword is matched
-  if (password !== confirmPassword) {
-    return sendError("Password does not matched");
+  // Get the error message from the validator
+  if (!errors.isEmpty()) {
+    const firstErrorMessage = errors.array()[0].msg;
+    return sendError(firstErrorMessage);
   }
 
   // Database Query
-
   // Check if email already exist inside the database
   db.get(
     "SELECT * FROM organisers WHERE email = ?",
     [email],
     function (err, organiserResult) {
       if (err) {
+        console.log(err);
         return res.render("error.ejs", {
           status: 500,
           message: "Database Error during registration",
+          backLink: "/organiser/register",
         });
       }
 
@@ -82,10 +90,9 @@ router.post("/register", async function (req, res) {
             return res.render("error.ejs", {
               status: 500,
               message: "Database Error during registration",
+              backLink: "/organiser/register",
             });
           }
-
-          console.log("Site name Checking Result : ", siteResult);
 
           if (!siteResult) {
             return res.render("error.ejs", {
@@ -103,6 +110,7 @@ router.post("/register", async function (req, res) {
             return res.render("error", {
               status: 500,
               message: "Password hashing failed",
+              backLink: "/organiser/register",
             });
 
           // Insert new organiser to Database
@@ -115,12 +123,14 @@ router.post("/register", async function (req, res) {
                 return res.render("error", {
                   status: 500,
                   message: "Error inserting new organiser to database",
+                  backLink: "/organiser/register",
                 });
               }
 
               return res.render("success", {
                 message:
                   "You have registered successfully. Please login to your account",
+                backLink: "/",
               });
             },
           );
@@ -140,8 +150,15 @@ router.get("/login", async function (req, res) {
 /**
  * @desc Handle request when user logins to the app
  */
-router.post("/login", async function (req, res) {
+router.post("/login", validateLogin, async function (req, res) {
   const { email, password } = req.body;
+
+  const errors = validationResult(req);
+
+  if (!errors.isEmpty()) {
+    const errorMessage = errors.array()[0].msg;
+    return sendError(errorMessage);
+  }
 
   function sendError(errorMessage) {
     db.all("SELECT * FROM sites", function (err, sitesList) {
@@ -149,6 +166,7 @@ router.post("/login", async function (req, res) {
         return res.render("error.ejs", {
           status: 500,
           message: "Database error fetching sites.",
+          backLink: "/organiser/login",
         });
       }
 
@@ -173,6 +191,7 @@ router.post("/login", async function (req, res) {
         return res.render("error", {
           status: 500,
           message: "Error fetching organiser data from database",
+          backLink: "/organiser/login",
         });
 
       if (!result) return sendError("Email or Password is incorrect");
@@ -197,7 +216,9 @@ router.post("/login", async function (req, res) {
   );
 });
 
-// Apply middleware for authentication
+/**
+ * @desc Check whether the user is authorized
+ */
 function checkAuth(req, res, next) {
   if (req.session.loggedIn) {
     next();
@@ -206,7 +227,9 @@ function checkAuth(req, res, next) {
   }
 }
 
-// Handle requests to the organiser portal
+/**
+ * @desc Display organiser page with events and site settings
+ */
 router.get("/", checkAuth, function (req, res) {
   const organiserId = req.session.organiserId;
   const siteId = req.session.siteId;
@@ -217,9 +240,11 @@ router.get("/", checkAuth, function (req, res) {
     [organiserId],
     function (err, result) {
       if (err) {
+        console.log(err);
         return res.render("error.ejs", {
           status: 500,
           message: "Database error fetching events.",
+          backLink: "/organiser",
         });
       }
 
@@ -229,9 +254,11 @@ router.get("/", checkAuth, function (req, res) {
         [siteId],
         function (err, siteResult) {
           if (err) {
+            console.log(err);
             return res.render("error.ejs", {
               status: 500,
               message: "Database error fetching site settings.",
+              backLink: "/organiser",
             });
           }
 
@@ -270,7 +297,7 @@ router.get("/", checkAuth, function (req, res) {
             };
           });
 
-          res.render("organiser", {
+          return res.render("organiser", {
             events: formattedEvents,
             organiser: req.session.name,
             site: siteResult,
@@ -281,11 +308,86 @@ router.get("/", checkAuth, function (req, res) {
   );
 });
 
+/**
+ * @desc Display form page for editing site-setting
+ */
+router.get("/site-setting", checkAuth, function (req, res) {
+  const organiserId = req.session.siteId;
+
+  db.get(
+    "SELECT * FROM sites WHERE id = ?",
+    [organiserId],
+    function (err, result) {
+      if (err) {
+        console.log(err);
+        return res.render("error.ejs", {
+          status: 500,
+          message: "Database error fetching site-settings",
+          backLink: "/organiser/site-setting",
+        });
+      }
+
+      return res.render("site-settings.ejs", { siteSetting: result });
+    },
+  );
+});
+
+/**
+ * @desc Handle request when user edits their site settings
+ */
+router.post(
+  "/site-setting",
+  checkAuth,
+  validateSiteSetting,
+  function (req, res) {
+    const { name, description } = req.body;
+    const siteId = req.session.siteId;
+
+    const errors = validationResult(req);
+
+    if (!errors.isEmpty()) {
+      const errorMessage = errors.array()[0].msg;
+      return res.render("error", {
+        status: 500,
+        message: errorMessage,
+        backLink: "/organiser/site-setting",
+      });
+    }
+
+    // Update the sites data
+    db.run(
+      "UPDATE sites SET name = ?, description = ? WHERE id = ?",
+      [name, description, siteId],
+      function (err, result) {
+        if (err) {
+          console.log(err);
+          return res.render("error.ejs", {
+            status: 500,
+            message: "Database error updating site settings",
+            backLink: "/organiser/site-setting",
+          });
+        }
+
+        return res.render("success", {
+          message: "Site edited successfully",
+          backLink: "/organiser",
+        });
+      },
+    );
+  },
+);
+
+/**
+ * @desc Display a form page to create an event
+ */
 router.get("/create", checkAuth, function (req, res) {
   res.render("add-event.ejs");
 });
 
-router.post("/create", checkAuth, function (req, res) {
+/**
+ * @desc Handle request when user creates an event
+ */
+router.post("/create", checkAuth, validateEvent, function (req, res) {
   const {
     title,
     description,
@@ -298,19 +400,14 @@ router.post("/create", checkAuth, function (req, res) {
     concession_amount,
   } = req.body;
 
-  if (
-    !title ||
-    !description ||
-    !type ||
-    !screening_date ||
-    !standard_price ||
-    !standard_amount ||
-    !concession_price ||
-    !concession_amount
-  ) {
+  const errors = validationResult(req);
+
+  if (errors) {
+    const errorMessage = errors.array()[0].msg;
     return res.render("error", {
       status: 400,
-      message: "Missing fields required",
+      message: errorMessage,
+      backLink: "/organiser",
     });
   }
 
@@ -340,13 +437,178 @@ router.post("/create", checkAuth, function (req, res) {
     ],
     function (err, result) {
       if (err) {
+        console.log(err);
         return res.render("error.ejs", {
           status: 500,
           message: "Database error inserting event.",
+          backLink: "/organiser",
         });
       }
 
       res.redirect("/organiser");
+    },
+  );
+});
+
+/**
+ * @desc Display edit event form page
+ */
+router.get("/edit/:id", checkAuth, function (req, res) {
+  const { id } = req.params;
+
+  // Fetch event information
+  db.get("SELECT * FROM events WHERE id = ?", [id], function (err, result) {
+    if (err) {
+      return res.render("error", {
+        status: 500,
+        mesage: "Database error fetching event information",
+        backLink: "/organiser",
+      });
+    }
+
+    if (!result)
+      return res.render("error", {
+        status: 404,
+        message: "Event not found",
+        backLink: "/organiser",
+      });
+
+    return res.render("edit-event", { event: result });
+  });
+});
+
+/**
+ * @desc Handle request when user edits an event
+ */
+router.post("/edit/:id", checkAuth, validateEvent, function (req, res) {
+  const { id } = req.params;
+
+  const errors = validationResult(req);
+
+  if (errors) {
+    const errorMessage = errors.array()[0].msg;
+    return res.render("error", {
+      status: 400,
+      message: errorMessage,
+      backLink: "/organiser",
+    });
+  }
+
+  const {
+    title,
+    description,
+    type,
+    genre,
+    screening_date,
+    standard_price,
+    standard_amount,
+    concession_price,
+    concession_amount,
+  } = req.body;
+
+  // Get current time
+  const currentTime = new Date().toISOString().slice(0, 16);
+
+  db.run(
+    "UPDATE events SET title = ?, description = ?, type = ?, genre = ?, screening_date = ?, date_modified = ?, standard_price = ?, standard_capacity = ?, concession_price = ?, concession_capacity = ? WHERE id = ?",
+    [
+      title,
+      description,
+      type,
+      genre,
+      screening_date,
+      currentTime,
+      standard_price,
+      standard_amount,
+      concession_price,
+      concession_amount,
+      id,
+    ],
+    function (err, result) {
+      if (err)
+        return res.render("error", {
+          status: 500,
+          message: "Database error updating event",
+          backLink: "/organiser",
+        });
+
+      return res.render("success", {
+        message: "Event edited sucessfully",
+        backLink: "/organiser",
+      });
+    },
+  );
+});
+
+/**
+ * @desc Handle request when user deletes an event
+ */
+router.post("/delete/:id", function (req, res) {
+  const { id } = req.params;
+
+  // Delete from database
+  db.run("DELETE FROM events WHERE id = ?", [id], function (err, result) {
+    if (err)
+      return res.render("error", {
+        status: 500,
+        message: "Database error deleting event",
+        backLink: "/organiser",
+      });
+
+    return res.render("success", {
+      message: "Event deleted successfully",
+      backLink: "/organiser",
+    });
+  });
+});
+
+/**
+ * @desc Handle request when user publishes an event
+ */
+router.post("/publish/:id", function (req, res) {
+  const { id } = req.params;
+  const organiserId = req.session.organiserId;
+
+  // Check if event exist
+  db.get(
+    "SELECT * FROM events WHERE id = ? AND organiser_id = ?",
+    [id, organiserId],
+    function (error, result) {
+      if (error) {
+        return res.render("error", {
+          status: 500,
+          message: "Database error fetching event",
+          backLink: "/organiser",
+        });
+      }
+
+      if (!result)
+        return res.render("error.ejs", {
+          status: 400,
+          message: "Event not found",
+          backLink: "/organiser",
+        });
+
+      const currentTime = new Date().toISOString().slice(0, 16);
+
+      // Update status, date_modified and date_published in database
+      db.run(
+        "UPDATE events SET status = 'published', date_modified = ?, date_published = ? WHERE id = ?",
+        [currentTime, currentTime, id],
+        function (err, updateResult) {
+          if (err)
+            return res.render("error.ejs", {
+              status: 500,
+              message: "Database error updating event status",
+              backLink: "/organiser",
+            });
+
+          return res.render("success", {
+            message: "Event published sucessfully",
+            backLink: "/organiser",
+          });
+        },
+      );
     },
   );
 });
