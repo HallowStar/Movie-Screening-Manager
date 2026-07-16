@@ -1,0 +1,65 @@
+<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title><%= event.title %> - Participants Page</title>
+    <link rel="stylesheet" href="/event-participant.css" />
+    <script src="https://unpkg.com/feather-icons"></script>
+  </head>
+  <body>
+    <header>
+      <h1>Attendee Directory</h1>
+      <p>See who else is joining you for this screening.</p>
+    </header>
+
+    <main class="directory-main">
+      <div class="back-nav-container">
+        <a href="/organiser" class="nav-back-link">
+          <i data-feather="arrow-left"></i> Back to Organiser Page
+        </a>
+      </div>
+
+      <div class="event-summary-box">
+        <h3 class="movie-title"><%= event.title %></h3>
+        <p class="detail-item"><strong>Showtime:</strong> <%= event.screening_date %></p>
+        <div class="badge-container badge-container-spaced">
+            <span class="badge badge-solid"><%= event.type %></span>
+            <% if (event.genre && event.genre.trim() !== "") { %>
+                <span class="badge badge-outline"><%= event.genre %></span>
+            <% } %> 
+        </div>
+      </div>
+
+      <div class="directory-container">
+        <h2 class="section-title">
+          Registered Participants <span class="participant-count">Total Revenue : $<%= totalRevenue %> (<%= bookings.length %>)</span>
+        </h2>
+
+        <div class="participant-container">
+          <% bookings.forEach((booking) => { %>
+            <div class="participant-box">
+                <div class="participant-avatar">
+                <i data-feather="user"></i>
+                </div>
+                <div class="participant-info">
+                <h4 class="participant-name"><%= booking.attendee_name %></h4>
+                <p class="participant-meta">Booked: <%= booking.date %></p>
+
+                <div class="participant-tickets">
+                    <span class="ticket-tag"><%= booking.standard_qty %>x Standard</span>
+                    <span class="ticket-tag"><%= booking.concession_qty %>x Concession</span>
+                    <span class="ticket-total">Total: $<%= (booking.standard_qty * event.standard_price) + (booking.concession_qty * event.concession_price) %></span>
+                </div>
+                </div>
+            </div>
+          <% }) %>
+        </div>
+      </div>
+    </main>
+
+    <script>
+      feather.replace();
+    </script>
+  </body>
+</html>

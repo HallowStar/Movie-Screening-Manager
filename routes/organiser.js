@@ -33,6 +33,11 @@ router.get("/register", function (req, res) {
  * @desc Handle request based on the user submitted register form
  */
 router.post("/register", validateRegistration, async function (req, res) {
+  // Sanitize fields before destructuring
+  req.body.name = req.sanitize(req.body.name);
+  req.body.email = req.sanitize(req.body.email);
+  req.body.siteName = req.sanitize(req.body.siteName);
+
   const { name, email, password, confirmPassword, siteName } = req.body;
 
   const errors = validationResult(req);
@@ -98,6 +103,7 @@ router.post("/register", validateRegistration, async function (req, res) {
             return res.render("error.ejs", {
               status: 400,
               message: "Site does not exist",
+              backLink: "/organiser/register",
             });
           }
 
@@ -236,7 +242,7 @@ router.get("/", checkAuth, function (req, res) {
 
   // Query list of events
   db.all(
-    "SELECT * FROM events WHERE organiser_id = ?",
+    "SELECT events.*, COALESCE(SUM(standard_qty), 0) AS standard_sold, COALESCE(SUM(concession_qty),0) as concession_sold FROM events LEFT JOIN bookings ON bookings.event_id = events.id WHERE events.organiser_id = ? GROUP BY events.id ORDER BY screening_date DESC",
     [organiserId],
     function (err, result) {
       if (err) {
@@ -262,6 +268,12 @@ router.get("/", checkAuth, function (req, res) {
             });
           }
 
+          const updatedStandardTicket =
+            parseInt(result.standard_capacity) - result.standard_sold;
+
+          const updatedConcessionTicket =
+            parseInt(result.concession_capacity) - result.capacity_sold;
+
           // Format Dates
           const formattedEvents = result.map((event) => {
             const displayOptions = {
@@ -273,8 +285,18 @@ router.get("/", checkAuth, function (req, res) {
               hour12: false,
             };
 
+            const updatedStandardTicket =
+              parseInt(event.standard_capacity) - parseInt(event.standard_sold);
+
+            const updatedConcessionTicket =
+              parseInt(event.concession_capacity) -
+              parseInt(event.concession_sold);
+
             return {
               ...event,
+              standard_sold: Math.max(0, updatedStandardTicket),
+              concession_sold: Math.max(0, updatedConcessionTicket),
+
               // Convert to human-readable time format
               screening_date: event.screening_date
                 ? new Date(event.screening_date).toLocaleDateString(
@@ -290,6 +312,12 @@ router.get("/", checkAuth, function (req, res) {
                 : "N/A",
               date_modified: event.date_modified
                 ? new Date(event.date_modified).toLocaleDateString(
+                    "en-GB",
+                    displayOptions,
+                  )
+                : "N/A",
+              date_published: event.date_published
+                ? new Date(event.date_published).toLocaleDateString(
                     "en-GB",
                     displayOptions,
                   )
@@ -340,6 +368,9 @@ router.post(
   checkAuth,
   validateSiteSetting,
   function (req, res) {
+    req.body.name = req.sanitize(req.body.name);
+    req.body.description = req.sanitize(req.body.description);
+
     const { name, description } = req.body;
     const siteId = req.session.siteId;
 
@@ -388,6 +419,12 @@ router.get("/create", checkAuth, function (req, res) {
  * @desc Handle request when user creates an event
  */
 router.post("/create", checkAuth, validateEvent, function (req, res) {
+  // Sanitize input
+  req.body.title = req.sanitize(req.body.title);
+  req.body.description = req.sanitize(req.body.description);
+  req.body.type = req.sanitize(req.body.type);
+  req.body.genre = req.sanitize(req.body.genre);
+
   const {
     title,
     description,
@@ -402,7 +439,7 @@ router.post("/create", checkAuth, validateEvent, function (req, res) {
 
   const errors = validationResult(req);
 
-  if (errors) {
+  if (!errors.isEmpty()) {
     const errorMessage = errors.array()[0].msg;
     return res.render("error", {
       status: 400,
@@ -413,8 +450,8 @@ router.post("/create", checkAuth, validateEvent, function (req, res) {
 
   // Get date information
   const date_published = "Not Published";
-  const date_created = new Date().toISOString().slice(0, 16);
-  const date_modified = new Date().toISOString().slice(0, 16);
+  const date_created = new Date().toISOString();
+  const date_modified = new Date().toISOString();
 
   // Insert to database
   db.run(
@@ -485,7 +522,7 @@ router.post("/edit/:id", checkAuth, validateEvent, function (req, res) {
 
   const errors = validationResult(req);
 
-  if (errors) {
+  if (!errors.isEmpty()) {
     const errorMessage = errors.array()[0].msg;
     return res.render("error", {
       status: 400,
@@ -493,6 +530,12 @@ router.post("/edit/:id", checkAuth, validateEvent, function (req, res) {
       backLink: "/organiser",
     });
   }
+
+  // Sanitize input
+  req.body.title = req.sanitize(req.body.title);
+  req.body.description = req.sanitize(req.body.description);
+  req.body.type = req.sanitize(req.body.type);
+  req.body.genre = req.sanitize(req.body.genre);
 
   const {
     title,
@@ -543,7 +586,7 @@ router.post("/edit/:id", checkAuth, validateEvent, function (req, res) {
 /**
  * @desc Handle request when user deletes an event
  */
-router.post("/delete/:id", function (req, res) {
+router.post("/delete/:id", checkAuth, function (req, res) {
   const { id } = req.params;
 
   // Delete from database
@@ -565,7 +608,7 @@ router.post("/delete/:id", function (req, res) {
 /**
  * @desc Handle request when user publishes an event
  */
-router.post("/publish/:id", function (req, res) {
+router.post("/publish/:id", checkAuth, function (req, res) {
   const { id } = req.params;
   const organiserId = req.session.organiserId;
 
@@ -593,8 +636,8 @@ router.post("/publish/:id", function (req, res) {
 
       // Update status, date_modified and date_published in database
       db.run(
-        "UPDATE events SET status = 'published', date_modified = ?, date_published = ? WHERE id = ?",
-        [currentTime, currentTime, id],
+        "UPDATE events SET status = 'published', date_published = ? WHERE id = ?",
+        [currentTime, id],
         function (err, updateResult) {
           if (err)
             return res.render("error.ejs", {
@@ -611,6 +654,57 @@ router.post("/publish/:id", function (req, res) {
       );
     },
   );
+});
+
+/**
+ * @desc Display event participant page
+ */
+router.get("/participant/:id", checkAuth, function (req, res) {
+  const { id } = req.params;
+
+  db.get("SELECT * FROM events WHERE id = ?", [id], function (err, result) {
+    if (err)
+      return res.render("error", {
+        status: 500,
+        message: "Database error fetching event data",
+      });
+
+    db.all(
+      "SELECT * FROM bookings WHERE event_id = ?",
+      [id],
+      function (err, bookingResult) {
+        if (err)
+          return res.render("error", {
+            status: 500,
+            message: "Database error fetching booking data",
+          });
+
+        let totalRevenue = 0;
+
+        bookingResult.forEach((booking) => {
+          const total =
+            result.standard_price * booking.standard_qty +
+            result.concession_price * booking.concession_qty;
+          totalRevenue += total;
+        });
+
+        return res.render("organiser-event-participant.ejs", {
+          bookings: bookingResult,
+          totalRevenue,
+          event: result,
+        });
+      },
+    );
+  });
+});
+
+/**
+ * @desc Handle request when user logs out from an organiser
+ */
+router.get("/logout", function (req, res) {
+  req.session.destroy(() => {
+    res.redirect("/");
+  });
 });
 
 module.exports = router;

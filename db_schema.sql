@@ -43,14 +43,6 @@ CREATE TABLE IF NOT EXISTS events (
     FOREIGN KEY (organiser_id) REFERENCES organisers(id) ON DELETE RESTRICT
 );
 
--- Table for promo codes
-CREATE TABLE IF NOT EXISTS promo_codes (
-    code TEXT PRIMARY KEY,
-    discount_type TEXT NOT NULL, -- 'percentage' or 'fixed number'
-    discount_value REAL NOT NULL,
-    applicable_to TEXT NOT NULL
-);
-
 -- Table for bookings
 CREATE TABLE IF NOT EXISTS bookings (
     id INTEGER PRIMARY KEY AUTOINCREMENT,
@@ -59,10 +51,8 @@ CREATE TABLE IF NOT EXISTS bookings (
     attendee_name TEXT NOT NULL,
     standard_qty INTEGER NOT NULL,
     concession_qty INTEGER NOT NULL,
-    promo_code TEXT,
     total_amount REAL NOT NULL,
-    FOREIGN KEY (event_id) REFERENCES events(id) ON DELETE RESTRICT,
-    FOREIGN KEY (promo_code) REFERENCES promo_codes(code) ON DELETE SET NULL
+    FOREIGN KEY (event_id) REFERENCES events(id) ON DELETE CASCADE
 );
 
 -- Insert data for the site

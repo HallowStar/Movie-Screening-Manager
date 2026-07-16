@@ -1,0 +1,70 @@
+<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <link rel="stylesheet" href="/attendee.css" />
+    <script src="https://unpkg.com/feather-icons"></script>
+    <title>Select a Site</title>
+  </head>
+  <body>
+    <header>
+      <h1>List of Sites</h1>
+      <p>Discover independent cinemas, film festivals, and panel talks happening near you. Select a venue below to view their upcoming showtimes.</p>
+    </header>
+
+    <main>
+      <h2 class="welcome-title">Select a Venue</h2>
+
+      <section class="site-selection-group">
+        <div class="site-grid">
+          
+          <% sites.forEach((site) => { %>
+            <div class="site-card">
+              
+              <div>
+                <div class="site-icon-wrapper">
+                  <i data-feather="map-pin"></i>
+                </div>
+                
+                <div class="site-card-header">
+                  <h3 class="site-title"><%= site.name %></h3>
+                </div>
+
+                <div class="site-card-body">
+                  <p class="text-muted site-card-desc">
+                    <%= site.description %>
+                  </p>
+                </div>
+              </div>
+
+              <div class="site-card-footer">
+                <a class="btn-primary btn-site-link" href="/attendee/<%= site.id%>">
+                  View Events <i data-feather="arrow-right" class="btn-icon"></i>
+                </a>
+              </div>
+            </div>
+          <% }) %>
+
+          <% if (sites.length === 0) { %>
+            <div class="empty-state-box">
+              <i data-feather="frown" class="empty-state-icon"></i>
+              <h3 class="empty-state-text">No venues are currently registered.</h3>
+            </div>
+          <% } %>
+
+        </div>
+      </section>
+      
+      <div class="return-nav-container">
+        <a class="btn-primary btn-site-link" href="/">
+           <i data-feather="corner-down-left" class="btn-icon"></i> Return to Main Menu
+        </a>
+      </div>
+    </main>
+
+    <script>
+      feather.replace();
+    </script>
+  </body>
+</html>

@@ -83,12 +83,27 @@ const validateEvent = [
     .withMessage("Concession ticket price must be a valid positive number"),
 
   check("standard_amount")
-    .isInt({ min: 1 })
-    .withMessage("You must allocate at least 1 seat for the standard ticket"),
+    .isInt({ min: 0 })
+    .withMessage("Standard ticket amount must be positive"),
 
   check("concession_amount")
-    .isInt({ min: 1 })
-    .withMessage("You must allocate at least 1 seat for the standard ticket"),
+    .isInt({ min: 0 })
+    .withMessage("Concession ticket amount must be positive "),
+];
+
+const validateBookingForm = [
+  check("name").notEmpty().withMessage("Attendee Name Must Not be Empty"),
+  check("standard_qty")
+    .default(0)
+    .toInt()
+    .isInt({ min: 0 })
+    .withMessage("Ticket quantity should be a valid positive number"),
+
+  check("concession_qty")
+    .default(0)
+    .toInt()
+    .isInt({ min: 0 })
+    .withMessage("Ticket quantity should be a valid positive number"),
 ];
 
 module.exports = {
@@ -96,4 +111,5 @@ module.exports = {
   validateLogin,
   validateSiteSetting,
   validateEvent,
+  validateBookingForm,
 };

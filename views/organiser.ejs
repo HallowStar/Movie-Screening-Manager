@@ -10,6 +10,7 @@
   <body>
     <!-- Site Settings -->
     <header>
+      <h1 style="font-size: 20px; margin-bottom: 2rem;">ORGANISER PAGE</h1>
       <h1><%= site.name %></h1>
       <p><%= site.description %></p>
     </header>
@@ -22,6 +23,7 @@
           ><i data-feather="edit"></i> Edit Site</a
         >
         <a href="organiser/create"><i data-feather="plus"></i>Create Event</a>
+        <a href="organiser/logout"><i data-feather="log-out"></i>Logout</a>
       </section>
 
       <!-- Published Events -->
@@ -43,11 +45,18 @@
                       <button class="icon-btn delete-btn" type="submit"><i data-feather="trash-2"></i> </button>
                   </form>
                   <a
-                    href="/attendee/<%= event.id %>"
+                    href="/attendee/<%=site.id%>/event/<%= event.id %>"
                     class="icon-btn edit-btn"
                     title="Attendee Event Link"
                   >
                     <i data-feather="external-link"></i>
+                  </a>
+                  <a
+                    href="/organiser/participant/<%= event.id %>"
+                    class="icon-btn delete-btn"
+                    title="Event Participants"
+                  >
+                    <i data-feather="user"></i>
                   </a>
                 </div>
 
@@ -63,21 +72,27 @@
 
                 <div class="event-card-body">
                   <p class="detail-item">
-                    <strong>Showtime Date:</strong> <%= event.screening_date %>
+                    <strong>Showtime Date:</strong> <%= event.screening_date %> 
+                    <% if (new Date(event.screening_date).toISOString() < new Date().toISOString()) { %>
+                      <span style="color: red;">(ENDED)</span>
+                    <% } %>
                   </p>
                   <p class="detail-item text-muted">
                     <strong>Last Modified:</strong> <%= event.date_modified %>
+                  </p>
+                  <p class="detail-item text-muted">
+                    <strong>Date Published:</strong> <%= event.date_published %>
                   </p>
                 </div>
 
                 <div class="ticket-inventory-grid">
                   <div class="ticket-pool">
                     <span class="ticket-type-label">Standard Tickets Left</span>
-                    <span class="ticket-count-total"><%= event.standard_capacity %> Seats</span>
+                    <span class="ticket-count-total"><%= event.standard_sold %> Seats (<%= event.standard_capacity %>) </span>
                   </div>
                   <div class="ticket-pool">
                     <span class="ticket-type-label">Concession Tickets Left</span>
-                    <span class="ticket-count-total"><%= event.concession_capacity %> Seats</span>
+                    <span class="ticket-count-total"><%= event.concession_sold %> Seats (<%= event.concession_capacity %>)</span>
                   </div>
                 </div>
               </div>

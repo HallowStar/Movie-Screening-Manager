@@ -48,15 +48,19 @@ app.get("/", (req, res) => {
 });
 
 // Add all the route handlers in usersRoutes to the app under the path /users
-const usersRoutes = require("./routes/users");
 const organiserRoutes = require("./routes/organiser");
+const attendeeRoutes = require("./routes/attendee");
 
-app.use("/users", usersRoutes);
 app.use("/organiser", organiserRoutes);
+app.use("/attendee", attendeeRoutes);
 
 // Handle requests to the 404 page
 app.use((req, res) => {
-  res.render("error.ejs", { status: 404, message: "Page not found" });
+  res.render("error.ejs", {
+    status: 404,
+    message: "Page not found",
+    backLink: "/",
+  });
 });
 
 // Make the web application listen for HTTP requests

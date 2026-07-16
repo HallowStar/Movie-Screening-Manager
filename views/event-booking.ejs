@@ -1,0 +1,134 @@
+<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Event Booking Page</title>
+    <link rel="stylesheet" href="/event-booking.css" />
+    <script src="https://unpkg.com/feather-icons"></script>
+  </head>
+  <body>
+    <header>
+      <h1 style="font-size: 20px; margin-bottom: 1rem;">ATTENDEE EVENT PAGE</h1>
+      <h1>Secure Checkout</h1>
+      <p>Complete your booking details below to secure your seats.</p>
+    </header>
+
+    <main class="booking-main">
+      <div>
+        <a href="/attendee/<%= siteId %>/" class="nav-back-link btn-primary">
+          <i data-feather="arrow-left"></i> Back to Events
+        </a>
+      </div>
+
+      <div class="event-box booking-event-box">
+        <h3 class="event-title"><%= event.title %></h3>
+         <div class="badge-container booking-badge-container">
+            <span class="badge badge-solid"><%= event.type %></span>
+            <% if (event.genre && event.genre.trim() !== "") { %>
+                <span class="badge badge-outline"><%= event.genre %></span>
+            <% } %> 
+        </div>
+        <p><strong>Description : </strong><%= event.description %></p>
+        <p><strong>Organized by : </strong><%= event.name %></p>
+        <p class="detail-item">
+          <strong>Showtime:</strong> <%= event.screening_date %>
+        </p>
+      </div>
+
+      <div class="form-container">
+        <h2 class="welcome-title booking-section-title">Ticket Details</h2>
+
+        <form action="" method="POST">
+          <div class="form-group">
+            <label class="form-label" for="name">Full Name</label>
+            <input
+              type="text"
+              id="name"
+              name="name"
+              class="form-control"
+              placeholder="John Doe"
+              required
+            />
+          </div>
+
+          <div class="form-group">
+            <label class="form-label" for="standard_qty">
+              Standard Tickets ($<span id="price-std"><%= event.standard_price %></span>)
+              <span class="text-muted ticket-remaining"><%= standard_ticket %> remaining</span>
+            </label>
+            <input
+              type="number"
+              id="standard_qty"
+              name="standard_qty"
+              class="form-control qty-input"
+              value="0"
+              min="0"
+              max="<%= event.standard_capacity %>"
+              <%= event.standard_capacity === 0 ? 'disabled' : '' %>
+              required
+            />
+          </div>
+
+          <div class="form-group">
+            <label class="form-label" for="concession_qty">
+              Concession Tickets ($<span id="price-con"><%= event.concession_price %></span>)
+              <span class="text-muted ticket-remaining"><%= concession_ticket %> remaining</span>
+            </label>
+            <input
+              type="number"
+              id="concession_qty"
+              name="concession_qty"
+              class="form-control qty-input"
+              value="0"
+              min="0"
+              max="<%= event.concession_capacity %>"
+              <%= event.concession_capacity === 0 ? 'disabled' : '' %>
+              required
+            />
+          </div>
+
+          <div class="total-calculator">
+            <span>Total Amount Due:</span>
+            <span class="total-price">$<span id="live-total">0.00</span></span>
+          </div>
+
+          <div class="booking-submit-wrapper">
+            <button type="submit" class="btn-primary booking-submit-btn">
+              Confirm Booking <i data-feather="check-circle"></i>
+            </button>
+          </div>
+        </form>
+      </div>
+    </main>
+
+    <script>
+      feather.replace();
+
+      // Price calculation
+      const stdInput = document.getElementById("standard_qty");
+      const conInput = document.getElementById("concession_qty");
+      const liveTotal = document.getElementById("live-total");
+
+      const priceStd = parseFloat(
+        document.getElementById("price-std").innerText,
+      );
+      const priceCon = parseFloat(
+        document.getElementById("price-con").innerText,
+      );
+
+      function calculateTotal() {
+        const stdQty = parseInt(stdInput.value) || 0;
+        const conQty = parseInt(conInput.value) || 0;
+        const total = stdQty * priceStd + conQty * priceCon;
+
+        // Update the UI with a 2-decimal format (e.g., $20.50)
+        liveTotal.innerText = total.toFixed(2);
+      }
+
+      // Listen for typing or clicking the up/down arrows on the number inputs
+      stdInput.addEventListener("input", calculateTotal);
+      conInput.addEventListener("input", calculateTotal);
+    </script>
+  </body>
+</html>

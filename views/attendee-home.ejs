@@ -1,0 +1,120 @@
+<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Attendee Page</title>
+
+    <link rel="stylesheet" href="/attendee-home.css" />
+    <script src="https://unpkg.com/feather-icons"></script>
+  </head>
+  <body>
+    <header>
+      <h1 style="font-size: 20px; margin-bottom: 2rem;">ATTENDEE HOME PAGE</h1>
+      <h1>Hallow Cinema</h1>
+      <p>
+        Introducing Hallow Cinema which offers you various experiences such as
+        VR movie, screenings, panel talks and many more.
+      </p>
+    </header>
+
+    <main>
+      <h2 class="welcome-title">Available Film Screenings & Events</h2>
+
+      <section class="event-group">
+        <div class="btn-row">
+          <a href="/attendee"><i data-feather="home"></i> View All Sites</a>
+          <a href="/"><i data-feather="home"></i> Back to Main Menu</a>
+        </div>
+        <h3 class="title">Upcoming Events</h3>
+        <div class="event-grid">
+          <% events.forEach((event) => { %>
+            <% 
+              const currentDate = new Date(); 
+              const screeningDate = new Date(event.screening_date)
+              if (screeningDate > currentDate) {
+            %>
+
+            <div class="event-box">
+              <div class="event-card-header">
+                <h3 class="movie-title"><%= event.title %></h3>
+                <div class="badge-container">
+                  <span class="badge badge-solid"><%= event.type %></span>
+                  <% if (event.genre && event.genre.trim() !== "") { %>
+                    <span class="badge badge-outline"><%= event.genre %></span>
+                  <% } %> 
+                </div>
+              </div>
+
+              <div class="event-card-body">
+                <p class="detail-item">
+                  <strong>Screening Date:</strong> <%= event.screening_date %>
+                </p>
+                <p><strong>Organized by</strong> : <%= event.name %></p>
+              </div>
+
+              <div class="event-card-footer">
+                <a href="/attendee/<%= event.site_id %>/event/<%= event.id %>/participant" class="btn-secondary btn-card-action">
+                  <i data-feather="users" class="icon-sm"></i> Participants
+                </a>
+                <a href="/attendee/<%= event.site_id %>/event/<%= event.id %>" class="btn-primary btn-book">
+                  Book Now
+                  <i data-feather="arrow-right" class="icon-sm icon-right"></i>
+                </a>
+              </div>
+            </div>
+
+            <% } %>
+          <% }) %>
+        </div>
+      </section>
+
+      <section class="event-group">
+        <h3 class="title title-muted">Past Events</h3>
+        <div class="event-grid">
+          
+           <% events.forEach((event) => { %>
+            <% 
+              const currentDate = new Date(); 
+              const screeningDate = new Date(event.screening_date)
+              if (screeningDate <= currentDate) {
+            %>
+
+            <!-- Refactored Past/Closed Card -->
+            <div class="event-box past-card">
+              <div class="event-actions">
+                <span class="icon-btn btn-locked" title="Booking Closed">
+                  <i data-feather="lock"></i>
+                </span>
+              </div>
+
+              <div class="event-card-header">
+                <h3 class="movie-title"><%= event.title %></h3>
+                <div class="badge-container">
+                  <span class="badge badge-solid badge-locked"><%= event.type %></span>
+                   <% if (event.genre && event.genre.trim() !== "") { %>
+                    <span class="badge badge-outline"><%= event.genre %></span>
+                  <% } %> 
+                </div>
+              </div>
+
+              <div class="event-card-body">
+                <p class="detail-item">
+                  <strong>Screening Date:</strong> <%= event.screening_date %>
+                </p>
+                 <p><strong>Organized by</strong> : <%= event.name %></p>
+              </div>
+
+            </div>
+          
+          <% } %>
+          <% }) %>
+        </div>
+      </section>
+    </main>
+
+    <script>
+      feather.replace();
+    </script>
+  </body>
+</html>
