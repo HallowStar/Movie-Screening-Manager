@@ -56,6 +56,7 @@ const validateEvent = [
 
   check("type").notEmpty().withMessage("Event Type should not be empty"),
 
+  // Check if the date format is correct and if it is after the date of publication
   check("screening_date")
     .notEmpty()
     .withMessage("Screening Date should not be empty")
@@ -74,6 +75,7 @@ const validateEvent = [
       return true;
     }),
 
+  // Check if price is not negative number
   check("standard_price")
     .isFloat({ min: 0.0 })
     .withMessage("Standard ticket price must be a valid positive number"),

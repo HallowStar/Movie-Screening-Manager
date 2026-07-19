@@ -25,7 +25,8 @@ router.get("/register", function (req, res) {
       });
     }
 
-    res.render("register.ejs", { error: null, sites: result });
+    // Renders the register page
+    return res.render("register.ejs", { error: null, sites: result });
   });
 });
 
@@ -33,15 +34,6 @@ router.get("/register", function (req, res) {
  * @desc Handle request based on the user submitted register form
  */
 router.post("/register", validateRegistration, async function (req, res) {
-  // Sanitize fields before destructuring
-  req.body.name = req.sanitize(req.body.name);
-  req.body.email = req.sanitize(req.body.email);
-  req.body.siteName = req.sanitize(req.body.siteName);
-
-  const { name, email, password, confirmPassword, siteName } = req.body;
-
-  const errors = validationResult(req);
-
   // Check if error exists when filling in form
   function sendError(errorMessage) {
     db.all("SELECT * FROM sites", function (err, sitesList) {
@@ -61,11 +53,21 @@ router.post("/register", validateRegistration, async function (req, res) {
     });
   }
 
+  // Validate errors from the validation
+  const errors = validationResult(req);
+
   // Get the error message from the validator
   if (!errors.isEmpty()) {
     const firstErrorMessage = errors.array()[0].msg;
     return sendError(firstErrorMessage);
   }
+
+  // Sanitize fields before destructuring
+  req.body.name = req.sanitize(req.body.name);
+  req.body.email = req.sanitize(req.body.email);
+  req.body.siteName = req.sanitize(req.body.siteName);
+
+  const { name, email, password, confirmPassword, siteName } = req.body;
 
   // Database Query
   // Check if email already exist inside the database
@@ -82,6 +84,7 @@ router.post("/register", validateRegistration, async function (req, res) {
         });
       }
 
+      // Check if email exist
       if (organiserResult) {
         return sendError("Email already exists");
       }
@@ -107,13 +110,12 @@ router.post("/register", validateRegistration, async function (req, res) {
             });
           }
 
-          // Hash password
+          // Hash password using bcrypt algorithm
           const hashedPassword = await bcrypt.hash(password, 10);
-          console.log(hashedPassword);
 
           // Check if password hash works
           if (!hashedPassword)
-            return res.render("error", {
+            return res.render("error.ejs", {
               status: 500,
               message: "Password hashing failed",
               backLink: "/organiser/register",
@@ -133,6 +135,7 @@ router.post("/register", validateRegistration, async function (req, res) {
                 });
               }
 
+              // Render the success page to show user has registered successfully
               return res.render("success", {
                 message:
                   "You have registered successfully. Please login to your account",
@@ -150,7 +153,7 @@ router.post("/register", validateRegistration, async function (req, res) {
  * @desc Display the login form page
  */
 router.get("/login", async function (req, res) {
-  res.render("login", { error: null });
+  return res.render("login", { error: null });
 });
 
 /**
@@ -159,6 +162,7 @@ router.get("/login", async function (req, res) {
 router.post("/login", validateLogin, async function (req, res) {
   const { email, password } = req.body;
 
+  // Validate error
   const errors = validationResult(req);
 
   if (!errors.isEmpty()) {
@@ -183,12 +187,8 @@ router.post("/login", validateLogin, async function (req, res) {
     });
   }
 
-  // Validation
-  if (!email || !password) {
-    return sendError("All fields are required");
-  }
-
-  // Check if email exists
+  // Database query
+  // Check if email exists inside the database
   db.get(
     "SELECT * FROM organisers WHERE email = ?",
     [email],
@@ -202,7 +202,7 @@ router.post("/login", validateLogin, async function (req, res) {
 
       if (!result) return sendError("Email or Password is incorrect");
 
-      // Compare password
+      // Compare password using the bcrypt algorithm
       const comparePassword = await bcrypt.compare(
         password,
         result.hashed_password,
@@ -210,14 +210,14 @@ router.post("/login", validateLogin, async function (req, res) {
 
       if (!comparePassword) return sendError("Email or Password is incorrect");
 
-      // If the password is correct
+      // Create a session if user has login sucessfully
       req.session.loggedIn = true;
       req.session.organiserId = result.id;
       req.session.siteId = result.site_id;
       req.session.name = result.name;
 
       // Redirect to the organiser home page
-      res.redirect("/organiser");
+      return res.redirect("/organiser");
     },
   );
 });
@@ -240,7 +240,7 @@ router.get("/", checkAuth, function (req, res) {
   const organiserId = req.session.organiserId;
   const siteId = req.session.siteId;
 
-  // Query list of events
+  // Query list of events JOINED with the booking details
   db.all(
     "SELECT events.*, COALESCE(SUM(standard_qty), 0) AS standard_sold, COALESCE(SUM(concession_qty),0) as concession_sold FROM events LEFT JOIN bookings ON bookings.event_id = events.id WHERE events.organiser_id = ? GROUP BY events.id ORDER BY screening_date DESC",
     [organiserId],
@@ -254,7 +254,7 @@ router.get("/", checkAuth, function (req, res) {
         });
       }
 
-      // Query site settings
+      // Query site to get site details
       db.get(
         "SELECT * FROM sites WHERE id = ?",
         [siteId],
@@ -268,12 +268,6 @@ router.get("/", checkAuth, function (req, res) {
             });
           }
 
-          const updatedStandardTicket =
-            parseInt(result.standard_capacity) - result.standard_sold;
-
-          const updatedConcessionTicket =
-            parseInt(result.concession_capacity) - result.capacity_sold;
-
           // Format Dates
           const formattedEvents = result.map((event) => {
             const displayOptions = {
@@ -285,6 +279,7 @@ router.get("/", checkAuth, function (req, res) {
               hour12: false,
             };
 
+            // Get the updated tickets amount if bookings exist
             const updatedStandardTicket =
               parseInt(event.standard_capacity) - parseInt(event.standard_sold);
 
@@ -342,6 +337,7 @@ router.get("/", checkAuth, function (req, res) {
 router.get("/site-setting", checkAuth, function (req, res) {
   const organiserId = req.session.siteId;
 
+  // Query to get site details
   db.get(
     "SELECT * FROM sites WHERE id = ?",
     [organiserId],
@@ -355,6 +351,7 @@ router.get("/site-setting", checkAuth, function (req, res) {
         });
       }
 
+      // Render the site settings
       return res.render("site-settings.ejs", { siteSetting: result });
     },
   );
@@ -368,12 +365,14 @@ router.post(
   checkAuth,
   validateSiteSetting,
   function (req, res) {
+    // Sanitize input
     req.body.name = req.sanitize(req.body.name);
     req.body.description = req.sanitize(req.body.description);
 
     const { name, description } = req.body;
     const siteId = req.session.siteId;
 
+    // Validate errors
     const errors = validationResult(req);
 
     if (!errors.isEmpty()) {
@@ -412,7 +411,7 @@ router.post(
  * @desc Display a form page to create an event
  */
 router.get("/create", checkAuth, function (req, res) {
-  res.render("add-event.ejs");
+  return res.render("create-event.ejs");
 });
 
 /**
@@ -437,6 +436,7 @@ router.post("/create", checkAuth, validateEvent, function (req, res) {
     concession_amount,
   } = req.body;
 
+  // Validate error
   const errors = validationResult(req);
 
   if (!errors.isEmpty()) {
@@ -482,7 +482,7 @@ router.post("/create", checkAuth, validateEvent, function (req, res) {
         });
       }
 
-      res.redirect("/organiser");
+      return res.redirect("/organiser");
     },
   );
 });
@@ -493,7 +493,7 @@ router.post("/create", checkAuth, validateEvent, function (req, res) {
 router.get("/edit/:id", checkAuth, function (req, res) {
   const { id } = req.params;
 
-  // Fetch event information
+  // Query event information
   db.get("SELECT * FROM events WHERE id = ?", [id], function (err, result) {
     if (err) {
       return res.render("error", {
@@ -520,6 +520,13 @@ router.get("/edit/:id", checkAuth, function (req, res) {
 router.post("/edit/:id", checkAuth, validateEvent, function (req, res) {
   const { id } = req.params;
 
+  // Sanitize input
+  req.body.title = req.sanitize(req.body.title);
+  req.body.description = req.sanitize(req.body.description);
+  req.body.type = req.sanitize(req.body.type);
+  req.body.genre = req.sanitize(req.body.genre);
+
+  // Validate errors
   const errors = validationResult(req);
 
   if (!errors.isEmpty()) {
@@ -530,12 +537,6 @@ router.post("/edit/:id", checkAuth, validateEvent, function (req, res) {
       backLink: "/organiser",
     });
   }
-
-  // Sanitize input
-  req.body.title = req.sanitize(req.body.title);
-  req.body.description = req.sanitize(req.body.description);
-  req.body.type = req.sanitize(req.body.type);
-  req.body.genre = req.sanitize(req.body.genre);
 
   const {
     title,
@@ -552,6 +553,7 @@ router.post("/edit/:id", checkAuth, validateEvent, function (req, res) {
   // Get current time
   const currentTime = new Date().toISOString().slice(0, 16);
 
+  // Update event details
   db.run(
     "UPDATE events SET title = ?, description = ?, type = ?, genre = ?, screening_date = ?, date_modified = ?, standard_price = ?, standard_capacity = ?, concession_price = ?, concession_capacity = ? WHERE id = ?",
     [
@@ -632,6 +634,7 @@ router.post("/publish/:id", checkAuth, function (req, res) {
           backLink: "/organiser",
         });
 
+      // Get current time
       const currentTime = new Date().toISOString().slice(0, 16);
 
       // Update status, date_modified and date_published in database
@@ -662,6 +665,7 @@ router.post("/publish/:id", checkAuth, function (req, res) {
 router.get("/participant/:id", checkAuth, function (req, res) {
   const { id } = req.params;
 
+  // Query event details
   db.get("SELECT * FROM events WHERE id = ?", [id], function (err, result) {
     if (err)
       return res.render("error", {
@@ -669,6 +673,7 @@ router.get("/participant/:id", checkAuth, function (req, res) {
         message: "Database error fetching event data",
       });
 
+    // Query all bookings based on the event
     db.all(
       "SELECT * FROM bookings WHERE event_id = ?",
       [id],
@@ -681,6 +686,7 @@ router.get("/participant/:id", checkAuth, function (req, res) {
 
         let totalRevenue = 0;
 
+        // Calculate total revenue for an event
         bookingResult.forEach((booking) => {
           const total =
             result.standard_price * booking.standard_qty +
@@ -702,6 +708,7 @@ router.get("/participant/:id", checkAuth, function (req, res) {
  * @desc Handle request when user logs out from an organiser
  */
 router.get("/logout", function (req, res) {
+  // Destroy session
   req.session.destroy(() => {
     res.redirect("/");
   });

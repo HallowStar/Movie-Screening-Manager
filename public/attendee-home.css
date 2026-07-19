@@ -1,3 +1,5 @@
+/* Style for attendee-home.ejs */
+
 * {
   box-sizing: border-box;
   margin: 0;
@@ -66,9 +68,7 @@ main {
   background-color: #f97316;
   color: #fff;
   box-shadow: 0 4px 6px rgba(249, 115, 22, 0.2);
-  transition:
-    background-color 0.15s,
-    transform 0.1s;
+  transition: 0.15s;
 }
 
 .btn-row a:hover {

@@ -42,7 +42,7 @@ router.get("/:id/", function (req, res) {
         backLink: "/",
       });
 
-    // Fetch events from the database using JOIN with the organisation to know the site id
+    // Fetch events from the database JOINED with the organisation to get the site id
     db.all(
       "SELECT e.*, o.name, o.site_id FROM events e JOIN organisers o ON e.organiser_id = o.id WHERE o.site_id = ? AND e.status = 'published' ORDER BY e.screening_date ASC ",
       [id],
@@ -151,6 +151,7 @@ router.get("/:id/event/:eventId", function (req, res) {
           : "N/A",
       };
 
+      // Query total quantity of the bookings based on an event
       db.get(
         "SELECT COALESCE(SUM(standard_qty),0) AS standard_sold, COALESCE(SUM(concession_qty),0) AS concession_sold FROM bookings WHERE event_id = ?",
         [eventId],
@@ -161,6 +162,7 @@ router.get("/:id/event/:eventId", function (req, res) {
               message: "Database error fetching booking data",
             });
 
+          // Total Tickets remaining if bookings exist
           const updatedStandardTicket =
             parseInt(result.standard_capacity) -
             (bookResult.standard_sold || 0);
@@ -186,6 +188,10 @@ router.get("/:id/event/:eventId", function (req, res) {
  */
 router.post("/:id/event/:eventId", validateBookingForm, function (req, res) {
   const { id, eventId } = req.params;
+
+  // Sanitize input
+  req.body.name = req.sanitize(req.body.name);
+
   const { name, standard_qty, concession_qty } = req.body;
 
   // Validate any errors
@@ -202,7 +208,7 @@ router.post("/:id/event/:eventId", validateBookingForm, function (req, res) {
 
   // Business Logic
 
-  // Get the number of tickets left
+  // Query the event details
   db.get(
     "SELECT * FROM events WHERE id = ?",
     [eventId],
@@ -214,6 +220,7 @@ router.post("/:id/event/:eventId", validateBookingForm, function (req, res) {
           backLink: `/attendee/${id}/event/${eventId}`,
         });
 
+      // Get the total amount of tickets booked
       db.get(
         "SELECT COALESCE(SUM(standard_qty),0) AS standard_sold, COALESCE(SUM(concession_qty),0) AS concession_sold FROM bookings WHERE event_id = ?",
         [eventId],
@@ -225,6 +232,7 @@ router.post("/:id/event/:eventId", validateBookingForm, function (req, res) {
               backLink: `/attendee/${id}/event/${eventId}`,
             });
 
+          // Total amount of tickets left after booking
           const updatedStandardTicket =
             parseInt(result.standard_capacity) -
             (bookingResult.standard_sold || 0);
@@ -233,6 +241,7 @@ router.post("/:id/event/:eventId", validateBookingForm, function (req, res) {
             parseInt(result.concession_capacity) -
             (bookingResult.concession_sold || 0);
 
+          // Check if the booking quantity exceeds the maximum ticket available
           if (parseInt(standard_qty) > updatedStandardTicket) {
             return res.render("error.ejs", {
               status: 400,
@@ -249,11 +258,15 @@ router.post("/:id/event/:eventId", validateBookingForm, function (req, res) {
             });
           }
 
+          // Get current time
           const currentDate = new Date().toISOString();
+
+          // Calculate total cost of the tickets
           const totalAmount =
             result.standard_price * parseInt(standard_qty) +
             result.concession_price * parseInt(concession_qty);
 
+          // Create a booking and insert to the database
           db.run(
             "INSERT INTO bookings (event_id, date, attendee_name, standard_qty, concession_qty, total_amount) VALUES (?,?,?,?,?,?)",
             [
@@ -342,6 +355,7 @@ router.get("/:id/event/:eventId/participant", function (req, res) {
             };
           });
 
+          // Format event date
           const formattedEvent = {
             ...result,
             screening_date: result.screening_date
